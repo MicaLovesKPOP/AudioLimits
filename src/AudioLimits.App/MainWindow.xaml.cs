@@ -61,7 +61,7 @@ public sealed partial class MainWindow : Window
         if (Content is FrameworkElement root)
         {
             root.Loaded += Root_Loaded;
-            root.ActualThemeChanged += _ => RefreshAppearance();
+            root.ActualThemeChanged += (_, _) => RefreshAppearance();
         }
 
         Activated += (_, _) => RefreshAppearance();
