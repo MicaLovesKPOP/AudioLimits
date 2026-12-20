@@ -21,6 +21,23 @@ public sealed partial class MainWindow : Window
 
     public bool TrayAvailable => _trayIcon is not null;
 
+    private readonly Windows.UI.ViewManagement.AccessibilitySettings _accessibility = new();
+
+    private void RefreshAppearance()
+    {
+        if (Content is not Grid root) return;
+        bool black = DarkAppearance.UseBlack(root.ActualTheme == ElementTheme.Dark,
+            _accessibility.HighContrast, OpenAppearance.OpenAppearancePreferences.Read(),
+            DarkAppearance.LocalChoice());
+        root.Background = black ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Black) : null;
+        if (RootFrame.Content is SettingsPage settings) settings.RefreshAppearanceControls();
+    }
+
+    private void ContrastChanged(Windows.UI.ViewManagement.AccessibilitySettings sender, object args)
+    {
+        DispatcherQueue.TryEnqueue(RefreshAppearance);
+    }
+
     public MainWindow()
     {
         InitializeComponent();
@@ -42,7 +59,20 @@ public sealed partial class MainWindow : Window
         AppWindow.Closing += AppWindow_Closing;
 
         if (Content is FrameworkElement root)
+        {
             root.Loaded += Root_Loaded;
+            root.ActualThemeChanged += _ => RefreshAppearance();
+        }
+
+        Activated += (_, _) => RefreshAppearance();
+        DarkAppearance.Changed += RefreshAppearance;
+        _accessibility.HighContrastChanged += ContrastChanged;
+        Closed += (_, _) =>
+        {
+            DarkAppearance.Changed -= RefreshAppearance;
+            _accessibility.HighContrastChanged -= ContrastChanged;
+        };
+        RefreshAppearance();
 
         RootFrame.Navigate(typeof(DevicesPage));
         InitializeTrayIcon();

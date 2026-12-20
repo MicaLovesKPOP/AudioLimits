@@ -20,7 +20,41 @@ public sealed partial class SettingsPage : Page
 
     private void SettingsPage_Loaded(object sender, RoutedEventArgs e)
     {
+        RefreshAppearanceControls();
         RefreshSettings();
+    }
+
+    private bool _refreshingAppearance = true;
+
+    internal void RefreshAppearanceControls()
+    {
+        _refreshingAppearance = true;
+        try
+        {
+            DarkVariant.SelectedIndex = DarkAppearance.LocalChoice();
+            SharedBlack.IsOn = OpenAppearance.OpenAppearancePreferences.Read();
+        }
+        finally { _refreshingAppearance = false; }
+    }
+
+    private void DarkVariant_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DarkVariant.SelectedIndex >= 0)
+            SaveAppearance(() => DarkAppearance.SetLocal(DarkVariant.SelectedIndex));
+    }
+
+    private void SharedBlack_Toggled(object sender, RoutedEventArgs e) =>
+        SaveAppearance(() => DarkAppearance.SetShared(SharedBlack.IsOn));
+
+    private void SaveAppearance(Action save)
+    {
+        if (_refreshingAppearance || !IsLoaded) return;
+        try { save(); }
+        catch (Exception ex)
+        {
+            RefreshAppearanceControls();
+            ShowError("Could not save appearance", ex.Message);
+        }
     }
 
     private void RefreshSettings()
