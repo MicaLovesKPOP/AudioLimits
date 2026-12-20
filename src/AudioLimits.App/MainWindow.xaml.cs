@@ -21,7 +21,7 @@ public sealed partial class MainWindow : Window
 
     public bool TrayAvailable => _trayIcon is not null;
 
-    private readonly Windows.UI.ViewManagement.AccessibilitySettings _accessibility = new();
+    private readonly Microsoft.UI.System.ThemeSettings _accessibility;
 
     private void RefreshAppearance()
     {
@@ -33,7 +33,7 @@ public sealed partial class MainWindow : Window
         if (RootFrame.Content is SettingsPage settings) settings.RefreshAppearanceControls();
     }
 
-    private void ContrastChanged(Windows.UI.ViewManagement.AccessibilitySettings sender, object args)
+    private void ContrastChanged(Microsoft.UI.System.ThemeSettings sender, object args)
     {
         DispatcherQueue.TryEnqueue(RefreshAppearance);
     }
@@ -41,6 +41,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _accessibility = Microsoft.UI.System.ThemeSettings.CreateForWindowId(AppWindow.Id);
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -66,11 +67,11 @@ public sealed partial class MainWindow : Window
 
         Activated += (_, _) => RefreshAppearance();
         DarkAppearance.Changed += RefreshAppearance;
-        _accessibility.HighContrastChanged += ContrastChanged;
+        _accessibility.Changed += ContrastChanged;
         Closed += (_, _) =>
         {
             DarkAppearance.Changed -= RefreshAppearance;
-            _accessibility.HighContrastChanged -= ContrastChanged;
+            _accessibility.Changed -= ContrastChanged;
         };
         RefreshAppearance();
 
