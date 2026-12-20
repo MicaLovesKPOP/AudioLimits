@@ -29,6 +29,23 @@
                 </StackPanel>
 
                 <StackPanel Spacing="6">
+                    <TextBlock Text="Appearance" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <toolkit:SettingsCard Header="Dark appearance" Description="Only affects Audio Limits in dark mode.">
+                        <ComboBox x:Name="DarkVariant" AutomationProperties.Name="Dark appearance"
+                                  SelectionChanged="DarkVariant_SelectionChanged">
+                            <x:String>Follow shared preference</x:String>
+                            <x:String>Standard</x:String>
+                            <x:String>True black</x:String>
+                        </ComboBox>
+                    </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Header="Prefer true black in compatible apps"
+                        Description="For your Windows account in dark mode. Apps with their own choice keep it.">
+                        <ToggleSwitch x:Name="SharedBlack" AutomationProperties.Name="Prefer true black in compatible apps"
+                                      Toggled="SharedBlack_Toggled" />
+                    </toolkit:SettingsCard>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
                     <TextBlock Text="Audio processing"
                                Style="{StaticResource SubtitleTextBlockStyle}" />
                     <toolkit:SettingsCard x:Name="AudioProcessingCard"
