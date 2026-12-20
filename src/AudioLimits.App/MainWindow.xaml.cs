@@ -66,10 +66,13 @@ public sealed partial class MainWindow : Window
         }
 
         Activated += (_, _) => RefreshAppearance();
+        var queue = DispatcherQueue;
+        var watcher = new OpenAppearance.PreferenceWatcher(() => queue.TryEnqueue(RefreshAppearance));
         DarkAppearance.Changed += RefreshAppearance;
         _accessibility.Changed += ContrastChanged;
         Closed += (_, _) =>
         {
+            watcher.Dispose();
             DarkAppearance.Changed -= RefreshAppearance;
             _accessibility.Changed -= ContrastChanged;
         };

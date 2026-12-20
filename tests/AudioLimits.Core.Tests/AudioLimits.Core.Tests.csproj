@@ -22,5 +22,6 @@
   <ItemGroup>
     <Compile Include="../../src/AudioLimits.App/Services/OpenAppearancePreferences.cs" Link="App/OpenAppearancePreferences.cs" />
     <Compile Include="../../src/AudioLimits.App/Services/DarkAppearance.cs" Link="App/DarkAppearance.cs" />
+    <Compile Include="../../src/AudioLimits.App/Services/PreferenceWatcher.cs" Link="App/PreferenceWatcher.cs" />
   </ItemGroup>
 </Project>

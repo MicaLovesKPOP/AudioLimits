@@ -1,6 +1,5 @@
 using Microsoft.Win32;
 using OpenAppearance;
-using System.Runtime.InteropServices;
 
 namespace AudioLimits.App.Services;
 
@@ -37,8 +36,6 @@ internal static class DarkAppearance
     {
         using var key = Registry.CurrentUser.CreateSubKey(OpenAppearancePreferences.Path);
         WriteValue(key, enabled);
-        var message = RegisterWindowMessage("OpenAppearance.PreferencesChanged.v1");
-        if (message != 0) PostMessage(new IntPtr(0xffff), message, IntPtr.Zero, IntPtr.Zero);
         Changed?.Invoke();
     }
 
@@ -48,10 +45,4 @@ internal static class DarkAppearance
             key.SetValue("SchemaVersion", 1, RegistryValueKind.DWord);
         key.SetValue(OpenAppearancePreferences.Name, enabled ? 1 : 0, RegistryValueKind.DWord);
     }
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern uint RegisterWindowMessage(string name);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 }
