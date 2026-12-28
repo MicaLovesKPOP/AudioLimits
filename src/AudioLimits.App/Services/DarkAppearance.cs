@@ -41,8 +41,13 @@ internal static class DarkAppearance
 
     internal static void WriteValue(RegistryKey key, bool enabled)
     {
-        if (key.GetValue("SchemaVersion") == null)
-            key.SetValue("SchemaVersion", 1, RegistryValueKind.DWord);
+        const string schemaName = "SchemaVersion";
+
+        if (!key.GetValueNames().Contains(schemaName, StringComparer.OrdinalIgnoreCase))
+            key.SetValue(schemaName, 1, RegistryValueKind.DWord);
+        else if (key.GetValueKind(schemaName) != RegistryValueKind.DWord || key.GetValue(schemaName) is not 1)
+            throw new InvalidOperationException("The shared appearance preferences use an unsupported schema version.");
+
         key.SetValue(OpenAppearancePreferences.Name, enabled ? 1 : 0, RegistryValueKind.DWord);
     }
 }
