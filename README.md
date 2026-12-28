@@ -6,6 +6,12 @@ It uses [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) as the p
 
 ![Audio Limits devices screen](docs/images/audio-limits.png)
 
+**[Get the stable release](https://github.com/MicaLovesKPOP/AudioLimits/releases/tag/v1.0.0)** · [Requirements](#requirements) · [Important limitation](#important-limitation) · [Build and review](docs/rulebook.md)
+
+For a first setup, use the installer below. After prerequisite setup, choose the playback devices you want Equalizer APO to control. Closing Audio Limits leaves configured limits in effect.
+
+The [dark appearance controls](docs/appearance.md) are available only in the development build. For a preview, use the local **Dark appearance** menu. Leave the account-wide switch alone until the [compatibility check](docs/rulebook.md#shared-setting-compatibility) passes.
+
 ## Download
 
 Choose one of two downloads:

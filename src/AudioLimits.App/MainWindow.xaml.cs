@@ -21,9 +21,27 @@ public sealed partial class MainWindow : Window
 
     public bool TrayAvailable => _trayIcon is not null;
 
+    private readonly Microsoft.UI.System.ThemeSettings _accessibility;
+
+    private void RefreshAppearance()
+    {
+        if (Content is not Grid root) return;
+        bool black = DarkAppearance.UseBlack(root.ActualTheme == ElementTheme.Dark,
+            _accessibility.HighContrast, OpenAppearance.OpenAppearancePreferences.Read(),
+            DarkAppearance.LocalChoice());
+        root.Background = black ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Black) : null;
+        if (RootFrame.Content is SettingsPage settings) settings.RefreshAppearanceControls();
+    }
+
+    private void ContrastChanged(Microsoft.UI.System.ThemeSettings sender, object args)
+    {
+        DispatcherQueue.TryEnqueue(RefreshAppearance);
+    }
+
     public MainWindow()
     {
         InitializeComponent();
+        _accessibility = Microsoft.UI.System.ThemeSettings.CreateForWindowId(AppWindow.Id);
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -42,7 +60,23 @@ public sealed partial class MainWindow : Window
         AppWindow.Closing += AppWindow_Closing;
 
         if (Content is FrameworkElement root)
+        {
             root.Loaded += Root_Loaded;
+            root.ActualThemeChanged += (_, _) => RefreshAppearance();
+        }
+
+        Activated += (_, _) => RefreshAppearance();
+        var queue = DispatcherQueue;
+        var watcher = new OpenAppearance.PreferenceWatcher(() => queue.TryEnqueue(RefreshAppearance));
+        DarkAppearance.Changed += RefreshAppearance;
+        _accessibility.Changed += ContrastChanged;
+        Closed += (_, _) =>
+        {
+            watcher.Dispose();
+            DarkAppearance.Changed -= RefreshAppearance;
+            _accessibility.Changed -= ContrastChanged;
+        };
+        RefreshAppearance();
 
         RootFrame.Navigate(typeof(DevicesPage));
         InitializeTrayIcon();
